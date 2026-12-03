@@ -13,28 +13,26 @@ def part1(data):
     curr_i = 0
     for c in data:
         next_i = WAYPOINTS[c]
-        if next_i > curr_i:
-            dist += next_i - curr_i
-        else:
-            dist += 6 - (curr_i - next_i)
+        dist += (next_i - curr_i - 1) % 6 + 1
         curr_i = next_i
     return dist
 
 
 @timer
 def part2(data):
-    c = Counter(data)
-    dist = 6 * c["r"]
-    curr_i = 0
+    counts = Counter(data)
+    prev = "r"
+    dist = 6 * counts[prev]
     for color in COLORS[-1:0:-1]:
-        if color not in c:
+        if color not in counts:
             continue
-        next_i = WAYPOINTS[color]
-        diff = 6 - (curr_i - next_i)
-        dist += diff + 6 * (c[color]-1)
-        curr_i = next_i
-    return dist
 
+        diff = (WAYPOINTS[color] - WAYPOINTS[prev]) % 6
+        dist += diff + 6 * (counts[color] - 1)
+        prev = color
+
+    return dist
+    
 
 @click.command()
 @click.option("--example", is_flag=True)
@@ -50,4 +48,3 @@ def main(example: bool):
 
 if __name__ == "__main__":
     main()
-
