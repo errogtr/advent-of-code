@@ -15,26 +15,20 @@ def find_squares(data, tilted=False):
     trees = parse(data)
     squares = 0
     for x, y in trees:
-        probes = [(u, v) for u, v in trees if u > x and v > y]
+        for u, v in trees:
+            dx, dy = u - x, v - y
 
-        if not probes:
-            continue
+            # retain only candidates for which (x, y) is a 'top-left' corner
+            if dx <= 0 or dy < 0:
+                continue
 
-        xs, ys = map(set, zip(*probes))
-        for u in xs:
-            dx = u - x
-            if (u, y) in trees and (x, y + dx) in trees and (u, y + dx) in trees:
+            # skip if we're looking for straight squares and candidate has a non-straight edge
+            if dy and not tilted:
+                continue
+
+            # build the other two corners and check if they're actual trees
+            if (u - dy, v + dx) in trees and (x - dy, y + dx) in trees:
                 squares += 1
-
-            if tilted:
-                for v in ys:
-                    dy = v - y
-                    if (
-                        (u, v) in trees
-                        and (u - dy, v + dx) in trees
-                        and (x - dy, y + dx) in trees
-                    ):
-                        squares += 1
 
     return squares
 
