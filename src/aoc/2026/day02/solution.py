@@ -33,9 +33,6 @@ def part2(data):
 
     return dist
     
-    # v=[i for i in map("rvbgyo".find, data) if ~i]
-    # res = 6*len(v)-max(v)
-
 
 @click.command()
 @click.option("--example", is_flag=True)
