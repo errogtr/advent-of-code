@@ -1,4 +1,3 @@
-from itertools import product
 import click
 from aoc.utils import read_data, timer
 
@@ -54,13 +53,11 @@ def parse_op(op_raw: str):
 @timer
 def part1(data):
     ops = [parse_op(op) for op in data.split()]
-    reachable = set()
-    for n in range(1, 4):
-        for op_subset in product(ops, repeat=n):
-            res = 0
-            for op in op_subset:
-                res = op(res)
-            reachable.add(res)
+    reachable = {0}
+    frontier = {0}
+    for _ in range(3):
+        frontier = {op(v) for v in frontier for op in ops}
+        reachable |= frontier
     return sum(reachable)
 
 
