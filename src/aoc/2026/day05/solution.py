@@ -7,38 +7,44 @@ from aoc.utils import read_data, timer
 def append(n):
     def _op(m):
         return 10 * m + n
+
     return _op
 
 
 def mult(n):
     def _op(m):
         return n * m
+
     return _op
 
 
 def div(n):
     def _op(m):
         return m // n
+
     return _op
 
 
 def sub(n, q):
     def _op(m):
         return int(str(m).replace(n, q))
+
     return _op
 
 
 def octal():
     def _op(m):
         return int(oct(m)[2:])
+
     return _op
 
 
 def bksp():
     def _op(m):
         return m // 10
+
     return _op
-    
+
 
 def parse_op(op_raw):
     if m := re.match(r"\[(\d+)\]", op_raw):
@@ -102,4 +108,3 @@ def main(example: bool):
 
 if __name__ == "__main__":
     main()
-
