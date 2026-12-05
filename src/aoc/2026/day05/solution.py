@@ -1,68 +1,54 @@
 from itertools import product
-import re
 import click
 from aoc.utils import read_data, timer
 
 
-def append(n):
-    def _op(m):
+def append(n: int):
+    def _op(m: int):
         return 10 * m + n
-
     return _op
 
 
-def mult(n):
-    def _op(m):
+def mult(n: int):
+    def _op(m: int):
         return n * m
-
     return _op
 
 
-def div(n):
-    def _op(m):
+def div(n: int):
+    def _op(m: int):
         return m // n
-
     return _op
 
 
-def sub(n, q):
-    def _op(m):
+def sub(n: str, q: str):
+    def _op(m: int):
         return int(str(m).replace(n, q))
-
     return _op
 
 
-def octal():
-    def _op(m):
-        return int(oct(m)[2:])
-
-    return _op
+def octal(m: int):
+    return int(f"{m:o}")
 
 
-def bksp():
-    def _op(m):
-        return m // 10
-
-    return _op
+def bksp(m):
+    return m // 10
 
 
-def parse_op(op_raw):
-    if m := re.match(r"\[(\d+)\]", op_raw):
-        op = append(int(m.group(1)))
-    elif m := re.match(r"\[\*(\d+)\]", op_raw):
-        op = mult(int(m.group(1)))
-    elif m := re.match(r"\[/(\d+)\]", op_raw):
-        op = div(int(m.group(1)))
-    elif m := re.match(r"\[(\d+)->(\d+)\]", op_raw):
-        op = sub(*m.groups())
-    elif m := re.match(r"\[oct\]", op_raw):
-        op = octal()
-    elif m := re.match(r"\[bksp\]", op_raw):
-        op = bksp()
-    else:
-        raise ValueError("Operation not found.")
-
-    return op
+def parse_op(op_raw: str):
+    op_body = op_raw.strip("[]")
+    if op_body.startswith("*"):
+        return mult(int(op_body[1:]))
+    elif op_body.startswith("/"):
+        return div(int(op_body[1:]))
+    elif "->" in op_body:
+        return sub(*op_body.split("->"))
+    elif op_body == "oct":
+        return octal
+    elif op_body == "bksp":
+        return bksp
+    else:  # [A]
+        return append(int(op_body))
 
 
 @timer
@@ -82,7 +68,7 @@ def part1(data):
 def part2(data):
     ops = [parse_op(op) for op in data.split()]
 
-    reachable = {0}
+    reachable = set()
     queue = [0]
     while queue:
         curr = queue.pop()
