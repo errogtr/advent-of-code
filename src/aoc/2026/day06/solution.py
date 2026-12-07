@@ -7,16 +7,17 @@ import click
 from aoc.utils import read_data, timer
 
 
-@timer
-def part1(data):
-    # parse lights connections list
+def get_graph(data):
     lights = defaultdict(list)
     for line in data.splitlines():
         node, *links = map(int, re.findall(r"\d+", line))
-        lights[node] += links
         for link in links:
             lights[link].append(node)
+            lights[node].append(link)
+    return lights
 
+
+def get_grid(lights):
     # start with any light connected to only two other lights, i.e. a corner
     start = next(node for node, links in lights.items() if len(links) == 2)
     right, down = lights[start]
@@ -44,46 +45,21 @@ def part1(data):
                 max_y = max(grid[l][1] for l in visited)
                 grid[node] = (max_x, max_y)
 
+    return grid
+
+
+@timer
+def part1(data):
+    lights = get_graph(data)
+    grid = get_grid(lights)
     L = math.sqrt(len(lights))
     return next(l for l, (x, y) in grid.items() if (x, y) == (L // 2, L // 2))
 
 
 @timer
 def part2(data):
-    # parse lights connections list
-    lights = defaultdict(list)
-    for line in data.splitlines():
-        node, *links = map(int, re.findall(r"\d+", line))
-        lights[node] += links
-        for link in links:
-            lights[link].append(node)
-
-    # start with any light connected to only two other lights, i.e. a corner
-    start = next(node for node, links in lights.items() if len(links) == 2)
-    right, down = lights[start]
-    grid = {start: (0, 0), right: (1, 0), down: (0, 1)}
-    frontier = [right, down]
-    while frontier:
-        curr = frontier.pop(0)
-
-        nodes = lights[curr]
-        for node in nodes:
-            if node in grid:
-                continue
-
-            frontier.append(node)
-            node_links = lights[node]
-            visited = [l for l in node_links if l in grid]
-            if len(visited) == 1:
-                x, y = grid[visited[0]]
-                if x == 0:
-                    grid[node] = (0, y + 1)
-                else:  # y == 0
-                    grid[node] = (x + 1, 0)
-            else:
-                max_x = max(grid[l][0] for l in visited)
-                max_y = max(grid[l][1] for l in visited)
-                grid[node] = (max_x, max_y)
+    lights = get_graph(data)
+    grid = get_grid(lights)
 
     # for my input, I found that rotating clockwise around ID[1] once gave me the
     # correct positions for ID[2] and ID[3]
