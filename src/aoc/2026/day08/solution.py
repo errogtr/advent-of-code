@@ -5,29 +5,13 @@ import click
 from aoc.utils import read_data, timer
 
 
-@timer
-def part1(data):
+def generate(data, delta=0):
     lines = data.splitlines()
     seed = lines[0].split()[-1]
-    start = int(lines[1].split()[-1])
+    start = int(lines[1].split()[-1]) + delta
     length = int(lines[2].split()[-1])
 
-    N = 0
-    while len(seed) < start + length:
-        N += 1
-        seed += seed[(N - 1) : 2 * (N - 1) + 1][::-1]
-
-    return seed[start - 1 : start - 1 + length]
-
-
-@timer
-def part2(data):
-    lines = data.splitlines()
-    seed = lines[0].split()[-1]
-    start = int(lines[1].split()[-1]) + 100_000_000_000_000
-    length = int(lines[2].split()[-1])
     L = len(seed)
-
     pwd = ""
     for i in range(start - 1, start - 1 + length):
         while i > L:
@@ -37,6 +21,16 @@ def part2(data):
         pwd += seed[i - L]
 
     return pwd
+
+
+@timer
+def part1(data):
+    return generate(data)
+
+
+@timer
+def part2(data):
+    return generate(data, 100_000_000_000_000)
 
 
 @click.command()
