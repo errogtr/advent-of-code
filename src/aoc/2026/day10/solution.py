@@ -1,6 +1,8 @@
 import heapq
+from itertools import pairwise
 
 import click
+from tqdm import tqdm
 from aoc.utils import read_data, timer
 
 
@@ -9,19 +11,18 @@ def part1(data):
     min_instructions = 1
     for region_map in data.split("\n\n"):
         robots = []
-        shelters = set()
         region = []
         for y, line in enumerate(region_map.splitlines()):
             row = []
             for x, c in enumerate(line):
                 if c == "@":
                     robots.append((x, y))
-                if c == "S":
-                    shelters.add((x, y))
                 row.append(c)
             region.append(row)
+            
         
-        
+
+
         total_steps = 0
         for x0, y0 in robots:
             visited = {(x0, y0)}
@@ -45,7 +46,47 @@ def part1(data):
 
 @timer
 def part2(data):
-    pass
+    min_instructions = 1
+    for region_map in tqdm(data.split("\n\n")):
+        Ly = 0
+        robots = []
+        region = []
+        for y, line in enumerate(region_map.splitlines()):
+            Ly = max(y + 1, Ly)
+            row = []
+            for x, c in enumerate(line):
+                if c == "@":
+                    robots.append((x, y))
+                row.append(c)
+            region.append(row)
+            
+        separators = [j for j, column in enumerate(zip(*region)) if column.count("#") == Ly]
+        blocks = [[row[si:sj+1] for row in region] for si, sj in pairwise(separators)]
+        
+        state = tuple((x, y) for (x, y) in robots)
+        steps = 0
+        visited = {state}
+        queue = [(steps, state)]
+        while queue:
+            steps, state = heapq.heappop(queue)
+            
+            if all(region[y][x] == "S" for x, y in state):
+                break
+            
+            for dx, dy in [(0, -1), (1, 0), (0, 1), (-1,0)]:
+                state_new = []
+                for rx, ry in state:
+                    u, v = rx + dx, ry + dy
+                    if region[v][u] == "#":
+                        u, v = rx, ry
+                    state_new.append((u, v))
+                state_new = tuple(state_new)
+                
+                if state_new not in visited:
+                    visited.add(state_new)
+                    heapq.heappush(queue, (steps + 1, state_new))
+        min_instructions *= steps
+    return min_instructions
 
 
 @click.command()
