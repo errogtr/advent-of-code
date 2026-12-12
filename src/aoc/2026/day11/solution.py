@@ -1,3 +1,4 @@
+import math
 from operator import gt, lt
 
 import click
@@ -31,45 +32,161 @@ def part1(data):
 
 @timer
 def part2(data):
-    ids = {2026}
-    for instruction in tqdm(data.splitlines()[::-1]):
-        if "if" in instruction:
-            operation, condition = instruction.split(" = ")[-1].split(" if ")
-            parts = operation.split()
-            if parts[0] == "acc":  # acc = acc + a
-                b = 1
-                a = int(parts[-1])
-            else:  # acc = a - acc
-                b = -1
-                a = int(parts[0])
-            
-            parts = condition.split()
-            operator = lt if parts[1] == "<" else gt
-            k = int(parts[-1])
-            
-            preimage = set()
-            for id in ids:
-                if not operator(id, k):
-                    preimage.add(id)
-                
-                x = b * (id - a)
-                if operator(x, k):
-                    preimage.add(x)
-            
+    intervals = [(2026, 2026)]
+    
+    data = "acc = acc + -5 if acc < 5"
+    intervals = [
+        (-7, -3), (-7, 3), (-7, 10), (1, 3), (1, 8), (6, 10)
+    ]
+
+    for instruction in reversed(data.splitlines()):
+        if "if" in instruction:  # acc = (acc + X | X - acc) if acc (<|>) Y
+            preimages = []
+            match instruction.split(" = ")[-1].split():
+                case ["acc", "+", a, "if", "acc", "<", b]:
+                    a, b = int(a), int(b)
+                    if a > 0:
+                        for x, y in intervals:
+                            if y < b:
+                                preimages.append((x - a, y - a))
+                            elif x < b <= y < b + a:
+                                preimages.extend([(x - a, y - a), (b, y)])
+                            elif x < b and y >= b + a:
+                                preimages.append((x - a, y))
+                            elif b <= x < y < b + a:
+                                ...
+                            elif b <= x <= b + a and y > b + a:
+                                ...
+                            else:
+                                ...
+                    else:
+                        for x, y in intervals:
+                            if y < b + a:
+                                preimages.append((x - a, y - a))
+                            elif x < b + a <= y < b:
+                                preimages.append((x - a, b - 1))
+                            elif x < b + a and y >= b:
+                                preimages.append((x - a, y))
+                            elif b + a <= x < y < b:
+                                continue
+                            elif b + a <= x < b and y >= b:
+                                preimages.append((b, y))
+                            else:
+                                preimages.append((x, y))
+                case ["acc", "+", a, "if", "acc", ">", b]:
+                    a, b = int(a), int(b)
+                    if a < 0:
+                        for x, y in intervals:
+                            if y < b + a:
+                                preimages.append((x, y))
+                            elif x < b + a <= y < b:
+                                preimages.extend([(x, y), (b, y - a)])
+                            elif x < b + a and y >= b:
+                                preimages.append((x, y - a))
+                            elif b + a <= x < y < b:
+                                preimages.extend([(x, y), (x - a, y - a)])
+                            elif b + a <= x < b and y >= b:
+                                preimages.extend([(x, b), (x - a, y - a)])
+                            else:
+                                preimages.append((x - a, y - a))
+                    else:
+                        for x, y in intervals:
+                            if y < b:
+                                preimages.append((x, y))
+                            elif x < b <= y < b + a:
+                                preimages.append((x, b))
+                            elif x < b and y >= b + a:
+                                preimages.append((x, y - a))
+                            elif b <= x < y < b + a:
+                                continue
+                            elif b <= x < b + a and y >= b + a:
+                                preimages.append((b, y - a))
+                            else:
+                                preimages.append((x - a, y - a))
+                case [a, "-", "acc", "if", "acc", "<", b]:
+                    a, b = int(a), int(b)
+
+                case [a, "-", "acc", "if", "acc", ">", b]:
+                    a, b = int(a), int(b)
+                    # for x, y in intervals:
+                    #     if y < b:
+                    #         preimages.append((x, y))
+                    #     elif x < b <= y:
+                    #         preimages.extend([(x, b - 1), (a - y, b - x)])
+                    #     else:
+                    #         preimages.append((a - y, a - x))
+                case _:
+                    raise ValueError(f"Instruction {instruction} didn't match any case.")
         else:
-            operation = instruction.split(" = ")[-1]
-            parts = operation.split()
-            if parts[0] == "acc":  # acc = acc + a
-                b = 1
-                a = int(parts[-1])
-            else:  # acc = a - acc
-                b = -1
-                a = int(parts[0])  
-            
-            preimage = {b*(y - a) for y in ids}
+            match instruction.split(" = ")[-1].split():
+                case ["acc", "+", a]:
+                    preimages = [(x - int(a), y - int(a)) for x, y in intervals]
+                case [a, "-", "acc"]:
+                    preimages = [(int(a) - y, int(a) - x) for x, y in intervals]
+                case _:
+                    raise ValueError(f"Instruction {instruction} didn't match any case.")
         
-        ids = preimage
-    return len(ids)
+        print(preimages)
+        
+        intervals = []
+        for x, y in sorted(preimages):
+            if len(intervals) == 0:
+                intervals.append((x, y))
+            else:
+                r, s = intervals[-1]
+                if r <= x <= y <= s:
+                    continue
+                
+                if r <= x <= s < y:
+                    intervals[-1] = (r, y)
+                else:
+                    intervals.append((x, y))
+    
+    return sum(y - x + 1 for x, y in intervals)
+        
+            
+
+# @timer
+# def part2(data):
+#     ids = {2026}
+#     for instruction in tqdm(data.splitlines()[::-1]):
+#         if "if" in instruction:
+#             operation, condition = instruction.split(" = ")[-1].split(" if ")
+#             parts = operation.split()
+#             if parts[0] == "acc":  # acc = acc + a
+#                 b = 1
+#                 a = int(parts[-1])
+#             else:  # acc = a - acc
+#                 b = -1
+#                 a = int(parts[0])
+            
+#             parts = condition.split()
+#             operator = lt if parts[1] == "<" else gt
+#             k = int(parts[-1])
+            
+#             preimage = set()
+#             for id in ids:
+#                 if not operator(id, k):
+#                     preimage.add(id)
+                
+#                 x = b * (id - a)
+#                 if operator(x, k):
+#                     preimage.add(x)
+            
+#         else:
+#             operation = instruction.split(" = ")[-1]
+#             parts = operation.split()
+#             if parts[0] == "acc":  # acc = acc + a
+#                 b = 1
+#                 a = int(parts[-1])
+#             else:  # acc = a - acc
+#                 b = -1
+#                 a = int(parts[0])  
+            
+#             preimage = {b*(y - a) for y in ids}
+        
+#         ids = preimage
+#     return len(ids)
         
 
 
