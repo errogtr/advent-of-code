@@ -195,49 +195,6 @@ def part2(data):
     return sum(y - x + 1 for x, y in intervals)
 
 
-# @timer
-# def part2(data):
-#     ids = {2026}
-#     for instruction in tqdm(data.splitlines()[::-1]):
-#         if "if" in instruction:
-#             operation, condition = instruction.split(" = ")[-1].split(" if ")
-#             parts = operation.split()
-#             if parts[0] == "acc":  # acc = acc + a
-#                 b = 1
-#                 a = int(parts[-1])
-#             else:  # acc = a - acc
-#                 b = -1
-#                 a = int(parts[0])
-
-#             parts = condition.split()
-#             operator = lt if parts[1] == "<" else gt
-#             k = int(parts[-1])
-
-#             preimage = set()
-#             for id in ids:
-#                 if not operator(id, k):
-#                     preimage.add(id)
-
-#                 x = b * (id - a)
-#                 if operator(x, k):
-#                     preimage.add(x)
-
-#         else:
-#             operation = instruction.split(" = ")[-1]
-#             parts = operation.split()
-#             if parts[0] == "acc":  # acc = acc + a
-#                 b = 1
-#                 a = int(parts[-1])
-#             else:  # acc = a - acc
-#                 b = -1
-#                 a = int(parts[0])
-
-#             preimage = {b*(y - a) for y in ids}
-
-#         ids = preimage
-#     return len(ids)
-
-
 @click.command()
 @click.option("--example", is_flag=True)
 def main(example: bool):
