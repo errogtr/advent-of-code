@@ -24,7 +24,6 @@ def solve(data, target):
             M[2 * i + 1, 2 * j + 1], b[2 * i + 1] = 1, y
 
         elif "is between" in instruction:
-            parts = instruction.split()
             j1, j2, j3 = locs[parts[0]], locs[parts[-3]], locs[parts[-1]]
 
             # Ax - (Bx + Cx) / 2 = 0
@@ -47,7 +46,7 @@ def solve(data, target):
             # Ay - By = y
             M[2 * i + 1, 2 * j1 + 1], M[2 * i + 1, 2 * j2 + 1], b[2 * i + 1] = 1, -1, y
 
-    sol, *_ = np.linalg.lstsq(M, b)
+    sol, *_ = np.linalg.lstsq(M, b, rcond=None)
     X_idx = 2 * locs[target]
     return ",".join(str(int(n.round())) for n in sol[X_idx : X_idx + 2])
 
